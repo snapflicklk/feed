@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SNAP FLICK — Short Video Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a12;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--border:rgba(255,255,255,.12);--text:#f1f1f5;--muted:#9a9aae;--muted2:#6b6b80;--pink:#ff2d75}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+img{max-width:100%;display:block}
+.glass{background:var(--card);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--border);box-shadow:0 12px 35px rgba(0,0,0,.35)}
+.btn-pink{background:var(--pink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700}
+.btn-ghost{background:var(--card);border:1px solid var(--border);padding:10px 16px;border-radius:12px}
+#loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#loadingScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.logo-text{font-size:56px;font-weight:800;letter-spacing:-2px;color:#fff}
+.logo-text span{color:var(--pink)}
+.loader-ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--pink);animation:spin 1s linear infinite;margin-top:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#authScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#authScreen.active{display:flex}
+.auth-card{width:100%;max-width:420px;padding:36px 28px;text-align:center;border-radius:24px}
+.auth-logo{font-size:36px;font-weight:800}.auth-logo span{color:var(--pink)}
+.auth-sub{color:var(--muted);font-size:14px;margin-bottom:24px;line-height:1.5}
+.auth-feature{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);margin-bottom:10px;text-align:left}
+.auth-feature i{width:32px;height:32px;border-radius:8px;background:var(--pink);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.google-btn{width:100%;padding:14px;background:#fff;color:#111;border-radius:14px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px}
+#app{display:none;min-height:100vh}#app.active{display:block}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,18,.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.topbar-logo{font-size:22px;font-weight:800}.topbar-logo span{color:var(--pink)}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:#d0d0dd}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;padding:24px 14px;background:rgba(10,10,18,.85);backdrop-filter:blur(20px);border-right:1px solid var(--border);z-index:40;display:none;flex-direction:column}
+.sidebar-logo{font-size:24px;font-weight:800;padding:0 12px 24px}.sidebar-logo span{color:var(--pink)}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;color:var(--muted);font-weight:500;font-size:15px;cursor:pointer}
+.nav-item i{font-size:18px;width:22px;text-align:center}.nav-item:hover{background:var(--card);color:#fff}.nav-item.active{background:rgba(255,45,117,.15);color:#fff;border:1px solid rgba(255,45,117,.3)}
+.sidebar-footer{padding:14px 10px;border-top:1px solid var(--border);margin-top:12px}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;cursor:pointer}.sidebar-user img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink)}
+.main{padding-top:70px;padding-bottom:90px;min-height:100vh}.page{display:none}.page.active{display:block}
+@media(min-width:900px){.sidebar{display:flex}.main{margin-left:240px}.bottom-nav{display:none!important}.topbar{left:240px}}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,18,.9);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center}
+.bottom-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;color:var(--muted);font-size:10px}.bottom-nav-item i{font-size:20px}.bottom-nav-item.active{color:#fff}
+.bottom-nav-item.create-btn i{width:42px;height:34px;border-radius:10px;background:var(--pink);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px}
+.feed-container{max-width:480px;margin:0 auto;padding:0 12px;display:flex;flex-direction:column;gap:20px}
+.feed-empty{min-height:calc(100vh - 180px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+.feed-empty-icon{width:100px;height:100px;border-radius:28px;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;margin-bottom:20px}
+.video-post{border-radius:22px;overflow:hidden}
+.vp-header{display:flex;align-items:center;gap:10px;padding:12px 14px}.vp-header img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink)}
+.vp-user{flex:1;min-width:0}.vp-name{font-size:14px;font-weight:700}.vp-handle{font-size:12px;color:var(--muted)}
+.vp-video{width:100%;aspect-ratio:9/16;max-height:640px;background:#000;display:block;object-fit:cover}
+.vp-actions{display:flex;gap:6px;padding:10px 12px;align-items:center}
+.action-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border);font-size:13px}
+.action-btn.liked{background:rgba(255,45,117,.18);border-color:var(--pink);color:#ff6a9a}
+.vp-caption{padding:0 14px 12px;font-size:14px}
+.explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:0 12px;max-width:900px;margin:0 auto}
+.explore-item{aspect-ratio:9/16;background:#111;border-radius:8px;overflow:hidden;cursor:pointer;position:relative}.explore-item video{width:100%;height:100%;object-fit:cover}.explore-item .views{position:absolute;bottom:6px;left:6px;font-size:11px;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+.profile-head{max-width:600px;margin:0 auto;padding:20px;text-align:center}.profile-head img{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--pink);margin:0 auto 12px}
+.profile-stats{display:flex;justify-content:center;gap:28px;margin:14px 0}.profile-stats b{display:block;font-size:18px}.profile-stats span{font-size:12px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center}.modal.active{display:flex}
+.modal-box{width:100%;max-width:520px;background:rgba(18,18,31,.95);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:22px 22px 0 0;padding:20px;max-height:90vh;overflow:auto}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#fff;outline:none;margin-bottom:10px}
+input:focus,textarea:focus{border-color:var(--pink)}
+.drop{border:2px dashed var(--border);border-radius:14px;padding:28px;text-align:center;cursor:pointer;margin-bottom:12px;color:var(--muted)}.drop:hover{border-color:var(--pink);color:#fff}.drop video{width:100%;border-radius:10px;max-height:280px}
+.progress{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:10px 0;display:none}.progress i{display:block;height:100%;background:var(--pink);width:0%}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(20,20,35,.95);backdrop-filter:blur(20px);border:1px solid var(--border);padding:12px 18px;border-radius:12px;font-size:13px;z-index:9999;display:none;max-width:90vw;text-align:center}.toast.show{display:block}
+.comment-row{display:flex;gap:10px;padding:8px 0}.comment-row img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="loadingScreen"><div class="logo-text">SNAP<span>FLICK</span></div><div class="loader-ring"></div><p style="color:var(--muted);margin-top:16px;font-size:12px;letter-spacing:3px">LOADING</p></div>
+<div id="authScreen"><div class="auth-card glass"><div class="auth-logo">SNAP<span>FLICK</span></div><p class="auth-sub">Short videos. Real people. Sri Lanka's TikTok.</p><div class="auth-feature"><i class="fa-solid fa-bolt"></i><span>Upload in seconds from Cloudinary - fast, free</span></div><div class="auth-feature"><i class="fa-solid fa-heart"></i><span>Like, comment, follow your favourite creators</span></div><div class="auth-feature"><i class="fa-solid fa-shield-halved"></i><span>1 Google login for MemeBox, FoxraTube & SnapFlick</span></div><button class="google-btn" onclick="loginGoogle()">Continue with Google</button><p style="font-size:11px;color:var(--muted2);margin-top:16px">By continuing you agree to our Terms. Your videos are yours.</p><button class="btn-ghost" style="margin-top:12px;width:100%" onclick="location.href='https://memeboxlk.github.io/feed/'">😂 Go to MemeBox</button></div></div>
+<div id="app">
+<div class="topbar"><div class="topbar-logo">SNAP<span>FLICK</span></div><div style="display:flex;gap:8px"><button class="icon-btn" onclick="navigate('explore')"><i class="fa-solid fa-magnifying-glass"></i></button><button class="icon-btn" onclick="openCreate()"><i class="fa-solid fa-plus"></i></button><img id="topAvatar" onclick="navigate('profile')" src="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);cursor:pointer"></div></div>
+<aside class="sidebar"><div class="sidebar-logo">SNAP<span>FLICK</span></div><div class="sidebar-nav"><div class="nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i> Home</div><div class="nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i> Explore</div><div class="nav-item" onclick="openCreate()"><i class="fa-solid fa-circle-plus"></i> Create</div><div class="nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i> Profile</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/'"><i class="fa-solid fa-face-laugh"></i> MemeBox</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/vids'"><i class="fa-solid fa-play"></i> FoxraTube</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/rap'"><i class="fa-solid fa-microphone"></i> Foxra Rap</div></div><div class="sidebar-footer"><div class="sidebar-user" onclick="navigate('profile')"><img id="sideAvatar" src=""><div style="min-width:0"><div class="sidebar-user-name" id="sideName">...</div><div class="sidebar-user-handle" id="sideHandle">@...</div></div></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="logout()">Log out</button></div></aside>
+<main class="main"><div id="page-home" class="page active"><div class="feed-container" id="feed"></div></div><div id="page-explore" class="page"><div style="max-width:900px;margin:0 auto;padding:0 12px 12px"><input id="searchInput" placeholder="Search videos..." oninput="doSearch(this.value)"></div><div class="explore-grid" id="exploreGrid"></div></div><div id="page-profile" class="page"><div class="profile-head"><img id="profAvatar" src=""><h2 id="profName">...</h2><p id="profHandle" style="color:var(--muted)">@...</p><p id="profBio" style="color:var(--muted);font-size:13px;margin-top:6px"></p><div class="profile-stats"><div><b id="statVideos">0</b><span>Videos</span></div><div><b id="statLikes">0</b><span>Likes</span></div></div><button class="btn-ghost" onclick="openEdit()">Edit Profile</button></div><div class="explore-grid" id="myGrid"></div></div></main>
+<nav class="bottom-nav"><button class="bottom-nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button><button class="bottom-nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i>Explore</button><button class="bottom-nav-item create-btn" onclick="openCreate()"><i class="fa-solid fa-plus"></i></button><button class="bottom-nav-item" onclick="location.href='https://memeboxlk.github.io/feed/'"><i class="fa-solid fa-face-laugh"></i>MemeBox</button><button class="bottom-nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button></nav>
+</div>
+<div class="modal" id="createModal"><div class="modal-box"><h3>Create Video</h3><div class="drop" id="dropZone" onclick="document.getElementById('videoInput').click()"><div id="dropText"><i class="fa-solid fa-cloud-arrow-up" style="font-size:28px;color:var(--pink)"></i><p style="margin-top:8px">Tap to select video</p><p style="font-size:12px">MP4, up to 100MB • Uploads to Cloudinary</p></div><video id="previewVideo" controls style="display:none"></video></div><input type="file" id="videoInput" accept="video/*" hidden><textarea id="captionInput" rows="3" placeholder="Write caption... #snapflick #srilanka"></textarea><div class="progress" id="prog"><i id="progFill"></i></div><p id="progText" style="font-size:12px;color:var(--muted);margin-bottom:10px"></p><div style="display:flex;gap:8px"><button class="btn-pink" style="flex:1" id="postBtn" onclick="postVideo()">Post Video</button><button class="btn-ghost" onclick="closeCreate()">Cancel</button></div></div></div>
+<div class="modal" id="commentModal"><div class="modal-box"><h3>Comments</h3><div id="commentList" style="max-height:300px;overflow:auto"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="commentInput" placeholder="Add a comment..."><button class="btn-pink" onclick="addComment()">Post</button></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="closeComments()">Close</button></div></div>
+<div class="modal" id="editModal"><div class="modal-box"><h3>Edit Profile</h3><input id="editName" placeholder="Display Name"><input id="editHandle" placeholder="username"><textarea id="editBio" placeholder="Bio..."></textarea><input id="editAvatar" placeholder="Avatar Image URL"><button class="btn-pink" style="width:100%" onclick="saveProfile()">Save</button><button class="btn-ghost" style="width:100%;margin-top:8px" onclick="document.getElementById('editModal').classList.remove('active')">Cancel</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+// ===== CHANGE THESE 4 ONLY =====
+const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
+const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
+const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME"; // from Cloudinary Dashboard
+const CLOUDINARY_PRESET = "snapflick"; // your Unsigned preset
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let currentUser=null, currentProfile=null, selectedFile=null, currentCommentVideo=null, allVideos=[], myLikes=new Set();
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function navigate(page){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('active', n.dataset.nav===page)); $('page-'+page).classList.add('active'); if(page==='profile') loadMyProfile(); if(page==='explore') renderExplore(allVideos); window.scrollTo(0,0); }
+async function loginGoogle(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } }); if(error) toast(error.message); }
+async function logout(){ await sb.auth.signOut(); location.reload(); }
+
+// ===== CLOUDINARY UPLOAD - REPLACES CLOUDFLARE =====
+async function uploadToCloudinary(file, onProgress){
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", CLOUDINARY_PRESET);
+  form.append("folder", "snapflick_videos");
+  // Upload with progress
+  const res = await new Promise((resolve,reject)=>{
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.upload.onprogress = e => { if(e.lengthComputable && onProgress) onProgress(Math.round(e.loaded/e.total*100), e.loaded, e.total); };
+    xhr.onload = () => xhr.status>=200 && xhr.status<300 ? resolve(JSON.parse(xhr.responseText)) : reject(new Error("Cloudinary failed: " + xhr.responseText));
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.send(form);
+  });
+  // Cloudinary returns secure_url like https://res.cloudinary.com/.../video/upload/...
+  return { videoUrl: res.secure_url, publicId: res.public_id, storagePath: res.public_id };
+}
+
+async function init(){
+  const { data } = await sb.auth.getSession();
+  $('loadingScreen').classList.add('hidden');
+  if(!data.session){ $('authScreen').classList.add('active'); return; }
+  currentUser = data.session.user;
+  $('app').classList.add('active');
+  let { data: prof } = await sb.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
+  if(!prof){
+    const meta = currentUser.user_metadata||{};
+    const username = (meta.full_name||currentUser.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9._]/g,'') + Math.floor(Math.random()*999);
+    const { data: np } = await sb.from("profiles").insert([{ user_id: currentUser.id, username, display_name: meta.full_name||"Snap User", avatar_url: meta.avatar_url||"https://i.pravatar.cc/150?img=12", bio:"" }]).select().single();
+    prof = np;
+  }
+  currentProfile = prof;
+  const av = prof.avatar_url||"https://i.pravatar.cc/150?img=12";
+  $('topAvatar').src=av; $('sideAvatar').src=av; $('sideName').textContent=prof.display_name; $('sideHandle').textContent="@"+prof.username;
+  loadFeed();
+}
+init();
+sb.auth.onAuthStateChange((e,s)=>{ if(e==='SIGNED_IN') init(); });
+async function loadFeed(){
+  const { data: vids } = await sb.from("snap_videos").select("*, profiles(*)").order("created_at",{ascending:false}).limit(50);
+  allVideos = vids||[];
+  const { data: likes } = await sb.from("snap_likes").select("video_id").eq("user_id", currentUser.id);
+  myLikes = new Set((likes||[]).map(l=>l.video_id));
+  renderFeed(); renderExplore(allVideos);
+}
+function esc(s){ return String(s||"").replace(/</g,"&lt;"); }
+function renderFeed(){
+  const feed=$('feed');
+  if(!allVideos.length){ feed.innerHTML=`<div class="feed-empty"><div class="feed-empty-icon"><i class="fa-solid fa-clapperboard"></i></div><h2>No videos yet</h2><p>Be the first to post! Tap + to upload your first SnapFlick video to Cloudinary.</p><button class="btn-pink" onclick="openCreate()">Create First Video</button></div>`; return; }
+  feed.innerHTML = allVideos.map(v=>{
+    const p=v.profiles||{}; const liked=myLikes.has(v.id);
+    return `<article class="video-post glass"><div class="vp-header"><img src="${p.avatar_url||'https://i.pravatar.cc/150'}"><div class="vp-user"><div class="vp-name">${esc(p.display_name||'User')}</div><div class="vp-handle">@${esc(p.username||'user')} • ${new Date(v.created_at).toLocaleDateString()}</div></div>${v.user_id===currentUser.id?`<button class="icon-btn" style="width:32px;height:32px" onclick="deleteVideo(${v.id})"><i class="fa-solid fa-trash"></i></button>`:''}</div><video class="vp-video" src="${v.video_url}" controls preload="metadata" playsinline></video><div class="vp-actions"><button class="action-btn ${liked?'liked':''}" onclick="toggleLike(${v.id}, this)"><i class="fa-solid fa-heart"></i> <span>${v.likes_count||0}</span></button><button class="action-btn" onclick="openComments(${v.id})"><i class="fa-regular fa-comment"></i> ${v.comments_count||0}</button><button class="action-btn" onclick="shareVideo('${v.video_url}')"><i class="fa-solid fa-share"></i> Share</button><button class="action-btn" onclick="location.href='https://memeboxlk.github.io/feed/'" style="margin-left:auto">😂 MemeBox</button></div><div class="vp-caption"><b>@${esc(p.username||'user')}</b> ${esc(v.caption||'')}</div></article>`;
+  }).join("");
+}
+function renderExplore(list){ $('exploreGrid').innerHTML = list.map(v=>`<div class="explore-item" onclick="playExplore(${v.id})"><video src="${v.video_url}" preload="metadata" muted></video><span class="views">❤️ ${v.likes_count||0}</span></div>`).join("") || "<p style='color:var(--muted);text-align:center;grid-column:1/-1;padding:40px'>No videos yet</p>"; }
+function playExplore(id){ navigate('home'); }
+function doSearch(q){ q=q.toLowerCase().trim(); if(!q) return renderExplore(allVideos); renderExplore(allVideos.filter(v=>(v.caption||"").toLowerCase().includes(q) || (v.profiles?.username||"").toLowerCase().includes(q))); }
+async function toggleLike(videoId, btn){
+  if(myLikes.has(videoId)){ await sb.from("snap_likes").delete().eq("video_id", videoId).eq("user_id", currentUser.id); myLikes.delete(videoId); }
+  else { await sb.from("snap_likes").insert([{video_id: videoId, user_id: currentUser.id}]); myLikes.add(videoId); }
+  const { count } = await sb.from("snap_likes").select("*",{count:'exact',head:true}).eq("video_id", videoId);
+  await sb.from("snap_videos").update({likes_count: count||0}).eq("id", videoId);
+  loadFeed();
+}
+async function deleteVideo(id){ if(!confirm("Delete this video?")) return; await sb.from("snap_videos").delete().eq("id", id).eq("user_id", currentUser.id); toast("Deleted"); loadFeed(); }
+function shareVideo(url){ navigator.clipboard.writeText(url); toast("Link copied!"); }
+function openCreate(){ $('createModal').classList.add('active'); }
+function closeCreate(){ $('createModal').classList.remove('active'); }
+$('videoInput').addEventListener('change', e=>{
+  selectedFile = e.target.files[0];
+  if(!selectedFile) return;
+  if(selectedFile.size > 100*1024*1024){ toast("Video too big - max 100MB"); selectedFile=null; return; }
+  const pv=$('previewVideo'); pv.src=URL.createObjectURL(selectedFile); pv.style.display='block'; $('dropText').style.display='none';
+});
+async function postVideo(){
+  if(!selectedFile){ toast("Select a video first"); return; }
+  const btn=$('postBtn'); btn.disabled=true; btn.textContent="Uploading to Cloudinary...";
+  $('prog').style.display='block';
+  try{
+    const cf = await uploadToCloudinary(selectedFile, (pct,sent,total)=>{
+      $('progFill').style.width=pct+'%';
+      $('progText').textContent=`Uploading to Cloudinary • ${pct}% • ${(sent/1048576).toFixed(1)}MB / ${(total/1048576).toFixed(1)}MB`;
+    });
+    const caption=$('captionInput').value.trim();
+    const { error } = await sb.from("snap_videos").insert([{ user_id: currentUser.id, video_url: cf.videoUrl, caption, storage_path: cf.storagePath }]);
+    if(error) throw error;
+    toast("Posted! 🔥 Video is live from Cloudinary");
+    $('captionInput').value=''; selectedFile=null; $('previewVideo').style.display='none'; $('dropText').style.display='block'; $('prog').style.display='none';
+    closeCreate(); loadFeed(); navigate('home');
+  }catch(err){ toast(err.message); }
+  finally{ btn.disabled=false; btn.textContent="Post Video"; }
+}
+async function openComments(videoId){ currentCommentVideo=videoId; $('commentModal').classList.add('active'); loadComments(); }
+function closeComments(){ $('commentModal').classList.remove('active'); }
+async function loadComments(){
+  const { data } = await sb.from("snap_comments").select("*, profiles(*)").eq("video_id", currentCommentVideo).order("created_at",{ascending:false});
+  $('commentList').innerHTML = (data||[]).map(c=>`<div class="comment-row"><img src="${c.profiles?.avatar_url||''}"><div><b>${esc(c.profiles?.username||'user')}</b><p>${esc(c.text)}</p></div></div>`).join("") || "<p style='color:var(--muted);font-size:13px'>No comments yet. Be first!</p>";
+}
+async function addComment(){
+  const text=$('commentInput').value.trim(); if(!text) return;
+  await sb.from("snap_comments").insert([{video_id: currentCommentVideo, user_id: currentUser.id, text}]);
+  const { count } = await sb.from("snap_comments").select("*",{count:'exact',head:true}).eq("video_id", currentCommentVideo);
+  await sb.from("snap_videos").update({comments_count: count||0}).eq("id", currentCommentVideo);
+  $('commentInput').value=''; loadComments(); loadFeed();
+}
+async function loadMyProfile(){
+  if(!currentProfile) return;
+  $('profAvatar').src=currentProfile.avatar_url; $('profName').textContent=currentProfile.display_name; $('profHandle').textContent="@"+currentProfile.username; $('profBio').textContent=currentProfile.bio||"";
+  const { data: mine } = await sb.from("snap_videos").select("*").eq("user_id", currentUser.id).order("created_at",{ascending:false});
+  $('statVideos').textContent=(mine||[]).length;
+  $('myGrid').innerHTML=(mine||[]).map(v=>`<div class="explore-item" onclick="playExplore(${v.id})"><video src="${v.video_url}" preload="metadata" muted></video><span class="views">❤️ ${v.likes_count||0}</span></div>`).join("");
+}
+function openEdit(){ $('editName').value=currentProfile.display_name||""; $('editHandle').value=currentProfile.username||""; $('editBio').value=currentProfile.bio||""; $('editAvatar').value=currentProfile.avatar_url||""; $('editModal').classList.add('active'); }
+async function saveProfile(){
+  const name=$('editName').value.trim(), handle=$('editHandle').value.trim().toLowerCase().replace(/[^a-z0-9._]/g,''), bio=$('editBio').value.trim(), av=$('editAvatar').value.trim();
+  if(!name||!handle){ toast("Name + username required"); return; }
+  const { error } = await sb.from("profiles").update({ display_name:name, username:handle, bio, avatar_url: av||currentProfile.avatar_url }).eq("user_id", currentUser.id);
+  if(error){ toast(error.message); return; }
+  toast("Profile saved"); $('editModal').classList.remove('active'); init();
+}
+</script>
+</body>
+</html>
