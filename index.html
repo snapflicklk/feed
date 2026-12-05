@@ -11,15 +11,13 @@
 :root{--bg:#0a0a12;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--border:rgba(255,255,255,.12);--text:#f1f1f5;--muted:#9a9aae;--muted2:#6b6b80;--pink:#ff2d75}
 body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,textarea{font-family:inherit}
-img{max-width:100%;display:block}
+input,textarea{font-family:inherit}img{max-width:100%;display:block}
 .glass{background:var(--card);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--border);box-shadow:0 12px 35px rgba(0,0,0,.35)}
 .btn-pink{background:var(--pink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700}
 .btn-ghost{background:var(--card);border:1px solid var(--border);padding:10px 16px;border-radius:12px}
 #loadingScreen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
 #loadingScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.logo-text{font-size:56px;font-weight:800;letter-spacing:-2px;color:#fff}
-.logo-text span{color:var(--pink)}
+.logo-text{font-size:56px;font-weight:800;letter-spacing:-2px;color:#fff}.logo-text span{color:var(--pink)}
 .loader-ring{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.1);border-top-color:var(--pink);animation:spin 1s linear infinite;margin-top:20px}
 @keyframes spin{to{transform:rotate(360deg)}}
 #authScreen{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
@@ -69,44 +67,56 @@ input:focus,textarea:focus{border-color:var(--pink)}
 .progress{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:10px 0;display:none}.progress i{display:block;height:100%;background:var(--pink);width:0%}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(20,20,35,.95);backdrop-filter:blur(20px);border:1px solid var(--border);padding:12px 18px;border-radius:12px;font-size:13px;z-index:9999;display:none;max-width:90vw;text-align:center}.toast.show{display:block}
 .comment-row{display:flex;gap:10px;padding:8px 0}.comment-row img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.share-row{display:flex;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="loadingScreen"><div class="logo-text">SNAP<span>FLICK</span></div><div class="loader-ring"></div><p style="color:var(--muted);margin-top:16px;font-size:12px;letter-spacing:3px">LOADING</p></div>
-<div id="authScreen"><div class="auth-card glass"><div class="auth-logo">SNAP<span>FLICK</span></div><p class="auth-sub">Short videos. Real people. Sri Lanka's TikTok.</p><div class="auth-feature"><i class="fa-solid fa-bolt"></i><span>Upload in seconds from Cloudinary - fast, free</span></div><div class="auth-feature"><i class="fa-solid fa-heart"></i><span>Like, comment, follow your favourite creators</span></div><div class="auth-feature"><i class="fa-solid fa-shield-halved"></i><span>1 Google login for MemeBox, FoxraTube & SnapFlick</span></div><button class="google-btn" onclick="loginGoogle()">Continue with Google</button><p style="font-size:11px;color:var(--muted2);margin-top:16px">By continuing you agree to our Terms. Your videos are yours.</p><button class="btn-ghost" style="margin-top:12px;width:100%" onclick="location.href='https://memeboxlk.github.io/feed/'">😂 Go to MemeBox</button></div></div>
+
+<div id="authScreen"><div class="auth-card glass"><div class="auth-logo">SNAP<span>FLICK</span></div><p class="auth-sub">Short videos. Real people. Sri Lanka's TikTok.</p><div class="auth-feature"><i class="fa-solid fa-bolt"></i><span>Upload in seconds from Cloudinary - fast, free</span></div><div class="auth-feature"><i class="fa-solid fa-heart"></i><span>Like, comment, follow your favourite creators</span></div><div class="auth-feature"><i class="fa-solid fa-clapperboard"></i><span>Create your own SnapFlick channel</span></div><button class="google-btn" onclick="loginGoogle()">Continue with Google</button><p style="font-size:11px;color:var(--muted2);margin-top:16px">By continuing you agree to our Terms. Your videos are yours.</p></div></div>
+
 <div id="app">
 <div class="topbar"><div class="topbar-logo">SNAP<span>FLICK</span></div><div style="display:flex;gap:8px"><button class="icon-btn" onclick="navigate('explore')"><i class="fa-solid fa-magnifying-glass"></i></button><button class="icon-btn" onclick="openCreate()"><i class="fa-solid fa-plus"></i></button><img id="topAvatar" onclick="navigate('profile')" src="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);cursor:pointer"></div></div>
-<aside class="sidebar"><div class="sidebar-logo">SNAP<span>FLICK</span></div><div class="sidebar-nav"><div class="nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i> Home</div><div class="nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i> Explore</div><div class="nav-item" onclick="openCreate()"><i class="fa-solid fa-circle-plus"></i> Create</div><div class="nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i> Profile</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/'"><i class="fa-solid fa-face-laugh"></i> MemeBox</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/vids'"><i class="fa-solid fa-play"></i> FoxraTube</div><div class="nav-item" onclick="location.href='https://memeboxlk.github.io/feed/rap'"><i class="fa-solid fa-microphone"></i> Foxra Rap</div></div><div class="sidebar-footer"><div class="sidebar-user" onclick="navigate('profile')"><img id="sideAvatar" src=""><div style="min-width:0"><div class="sidebar-user-name" id="sideName">...</div><div class="sidebar-user-handle" id="sideHandle">@...</div></div></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="logout()">Log out</button></div></aside>
+
+<aside class="sidebar"><div class="sidebar-logo">SNAP<span>FLICK</span></div><div class="sidebar-nav"><div class="nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i> Home</div><div class="nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i> Explore</div><div class="nav-item" onclick="openCreate()"><i class="fa-solid fa-circle-plus"></i> Create</div><div class="nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i> Profile</div></div><div class="sidebar-footer"><div class="sidebar-user" onclick="navigate('profile')"><img id="sideAvatar" src=""><div style="min-width:0"><div class="sidebar-user-name" id="sideName">...</div><div class="sidebar-user-handle" id="sideHandle">@...</div></div></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="logout()">Log out</button></div></aside>
+
 <main class="main"><div id="page-home" class="page active"><div class="feed-container" id="feed"></div></div><div id="page-explore" class="page"><div style="max-width:900px;margin:0 auto;padding:0 12px 12px"><input id="searchInput" placeholder="Search videos..." oninput="doSearch(this.value)"></div><div class="explore-grid" id="exploreGrid"></div></div><div id="page-profile" class="page"><div class="profile-head"><img id="profAvatar" src=""><h2 id="profName">...</h2><p id="profHandle" style="color:var(--muted)">@...</p><p id="profBio" style="color:var(--muted);font-size:13px;margin-top:6px"></p><div class="profile-stats"><div><b id="statVideos">0</b><span>Videos</span></div><div><b id="statLikes">0</b><span>Likes</span></div></div><button class="btn-ghost" onclick="openEdit()">Edit Profile</button></div><div class="explore-grid" id="myGrid"></div></div></main>
-<nav class="bottom-nav"><button class="bottom-nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button><button class="bottom-nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i>Explore</button><button class="bottom-nav-item create-btn" onclick="openCreate()"><i class="fa-solid fa-plus"></i></button><button class="bottom-nav-item" onclick="location.href='https://memeboxlk.github.io/feed/'"><i class="fa-solid fa-face-laugh"></i>MemeBox</button><button class="bottom-nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button></nav>
+
+<nav class="bottom-nav"><button class="bottom-nav-item active" data-nav="home" onclick="navigate('home')"><i class="fa-solid fa-house"></i>Home</button><button class="bottom-nav-item" data-nav="explore" onclick="navigate('explore')"><i class="fa-solid fa-compass"></i>Explore</button><button class="bottom-nav-item create-btn" onclick="openCreate()"><i class="fa-solid fa-plus"></i></button><button class="bottom-nav-item" data-nav="profile" onclick="navigate('profile')"><i class="fa-solid fa-user"></i>Profile</button></nav>
 </div>
-<div class="modal" id="createModal"><div class="modal-box"><h3>Create Video</h3><div class="drop" id="dropZone" onclick="document.getElementById('videoInput').click()"><div id="dropText"><i class="fa-solid fa-cloud-arrow-up" style="font-size:28px;color:var(--pink)"></i><p style="margin-top:8px">Tap to select video</p><p style="font-size:12px">MP4, up to 100MB • Uploads to Cloudinary</p></div><video id="previewVideo" controls style="display:none"></video></div><input type="file" id="videoInput" accept="video/*" hidden><textarea id="captionInput" rows="3" placeholder="Write caption... #snapflick #srilanka"></textarea><div class="progress" id="prog"><i id="progFill"></i></div><p id="progText" style="font-size:12px;color:var(--muted);margin-bottom:10px"></p><div style="display:flex;gap:8px"><button class="btn-pink" style="flex:1" id="postBtn" onclick="postVideo()">Post Video</button><button class="btn-ghost" onclick="closeCreate()">Cancel</button></div></div></div>
+
+<div class="modal" id="createModal"><div class="modal-box"><h3>Create Video</h3><div class="drop" onclick="document.getElementById('videoInput').click()"><div id="dropText"><i class="fa-solid fa-cloud-arrow-up" style="font-size:28px;color:var(--pink)"></i><p style="margin-top:8px">Tap to select video</p><p style="font-size:12px">MP4, up to 100MB • Uploads to Cloudinary</p></div><video id="previewVideo" controls style="display:none"></video></div><input type="file" id="videoInput" accept="video/*" hidden><textarea id="captionInput" rows="3" placeholder="Write caption... #snapflick #srilanka"></textarea><div class="progress" id="prog"><i id="progFill"></i></div><p id="progText" style="font-size:12px;color:var(--muted);margin-bottom:10px"></p><div style="display:flex;gap:8px"><button class="btn-pink" style="flex:1" id="postBtn" onclick="postVideo()">Post Video</button><button class="btn-ghost" onclick="closeCreate()">Cancel</button></div></div></div>
+
 <div class="modal" id="commentModal"><div class="modal-box"><h3>Comments</h3><div id="commentList" style="max-height:300px;overflow:auto"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="commentInput" placeholder="Add a comment..."><button class="btn-pink" onclick="addComment()">Post</button></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="closeComments()">Close</button></div></div>
+
 <div class="modal" id="editModal"><div class="modal-box"><h3>Edit Profile</h3><input id="editName" placeholder="Display Name"><input id="editHandle" placeholder="username"><textarea id="editBio" placeholder="Bio..."></textarea><input id="editAvatar" placeholder="Avatar Image URL"><button class="btn-pink" style="width:100%" onclick="saveProfile()">Save</button><button class="btn-ghost" style="width:100%;margin-top:8px" onclick="document.getElementById('editModal').classList.remove('active')">Cancel</button></div></div>
+
+<div class="modal" id="shareModal"><div class="modal-box"><h3>Share Video</h3><p id="shareText" style="font-size:13px;color:var(--muted);margin-bottom:12px;word-break:break-all"></p><div class="share-row"><button class="btn-pink" style="flex:1" onclick="copyShareLink()">Copy Link</button><button class="btn-ghost" style="flex:1" onclick="shareWhatsApp()">WhatsApp</button></div><button class="btn-ghost" style="width:100%;margin-top:10px" onclick="document.getElementById('shareModal').classList.remove('active')">Close</button></div></div>
+
+<div class="modal" id="publicProfileModal"><div class="modal-box"><div style="text-align:center"><img id="ppAvatar" src="" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid var(--pink);margin:0 auto 10px"><h3 id="ppName">...</h3><p id="ppHandle" style="color:var(--muted)">@...</p><p id="ppBio" style="color:var(--muted);font-size:13px;margin-top:6px"></p><p id="ppStats" style="font-size:13px;margin-top:10px"></p></div><div class="explore-grid" id="ppGrid" style="padding:0;margin-top:14px"></div><button class="btn-ghost" style="width:100%;margin-top:12px" onclick="document.getElementById('publicProfileModal').classList.remove('active')">Close</button></div></div>
+
 <div class="toast" id="toast"></div>
 <script>
-// ===== CHANGE THESE 4 ONLY =====
-const SUPABASE_URL = "https://rhaysfldyafivxrasijg.supabase.co";
-const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY";
-const CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME"; // from Cloudinary Dashboard
-const CLOUDINARY_PRESET = "snapflick"; // your Unsigned preset
+// ===== NEW PROJECTS ONLY - NO MEMEBOX - SNAPFLICK STANDALONE =====
+const SUPABASE_URL = "https://ebfteevhinfbpndwytxr.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_ANON_KEY_HERE"; // Supabase > Settings > API > anon public
+const CLOUDINARY_CLOUD_NAME = "tonrrle7";
+const CLOUDINARY_PRESET = "snapflick";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let currentUser=null, currentProfile=null, selectedFile=null, currentCommentVideo=null, allVideos=[], myLikes=new Set();
+let currentUser=null, currentProfile=null, selectedFile=null, currentCommentVideo=null, allVideos=[], myLikes=new Set(), currentShareUrl="", allProfiles=[];
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
 function navigate(page){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('active', n.dataset.nav===page)); $('page-'+page).classList.add('active'); if(page==='profile') loadMyProfile(); if(page==='explore') renderExplore(allVideos); window.scrollTo(0,0); }
 async function loginGoogle(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: location.href.split('#')[0] } }); if(error) toast(error.message); }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
 
-// ===== CLOUDINARY UPLOAD - REPLACES CLOUDFLARE =====
 async function uploadToCloudinary(file, onProgress){
   const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
   const form = new FormData();
   form.append("file", file);
   form.append("upload_preset", CLOUDINARY_PRESET);
   form.append("folder", "snapflick_videos");
-  // Upload with progress
   const res = await new Promise((resolve,reject)=>{
     const xhr = new XMLHttpRequest();
     xhr.open("POST", url, true);
@@ -115,8 +125,7 @@ async function uploadToCloudinary(file, onProgress){
     xhr.onerror = () => reject(new Error("Network error"));
     xhr.send(form);
   });
-  // Cloudinary returns secure_url like https://res.cloudinary.com/.../video/upload/...
-  return { videoUrl: res.secure_url, publicId: res.public_id, storagePath: res.public_id };
+  return { videoUrl: res.secure_url, storagePath: res.public_id };
 }
 
 async function init(){
@@ -128,7 +137,8 @@ async function init(){
   let { data: prof } = await sb.from("profiles").select("*").eq("user_id", currentUser.id).maybeSingle();
   if(!prof){
     const meta = currentUser.user_metadata||{};
-    const username = (meta.full_name||currentUser.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9._]/g,'') + Math.floor(Math.random()*999);
+    const base = (meta.full_name||currentUser.email.split('@')[0]).toLowerCase().replace(/[^a-z0-9._]/g,'') || "user";
+    const username = base + Math.floor(Math.random()*999);
     const { data: np } = await sb.from("profiles").insert([{ user_id: currentUser.id, username, display_name: meta.full_name||"Snap User", avatar_url: meta.avatar_url||"https://i.pravatar.cc/150?img=12", bio:"" }]).select().single();
     prof = np;
   }
@@ -139,11 +149,14 @@ async function init(){
 }
 init();
 sb.auth.onAuthStateChange((e,s)=>{ if(e==='SIGNED_IN') init(); });
+
 async function loadFeed(){
   const { data: vids } = await sb.from("snap_videos").select("*, profiles(*)").order("created_at",{ascending:false}).limit(50);
   allVideos = vids||[];
   const { data: likes } = await sb.from("snap_likes").select("video_id").eq("user_id", currentUser.id);
   myLikes = new Set((likes||[]).map(l=>l.video_id));
+  const { data: profs } = await sb.from("profiles").select("*").limit(100);
+  allProfiles = profs||[];
   renderFeed(); renderExplore(allVideos);
 }
 function esc(s){ return String(s||"").replace(/</g,"&lt;"); }
@@ -152,11 +165,11 @@ function renderFeed(){
   if(!allVideos.length){ feed.innerHTML=`<div class="feed-empty"><div class="feed-empty-icon"><i class="fa-solid fa-clapperboard"></i></div><h2>No videos yet</h2><p>Be the first to post! Tap + to upload your first SnapFlick video to Cloudinary.</p><button class="btn-pink" onclick="openCreate()">Create First Video</button></div>`; return; }
   feed.innerHTML = allVideos.map(v=>{
     const p=v.profiles||{}; const liked=myLikes.has(v.id);
-    return `<article class="video-post glass"><div class="vp-header"><img src="${p.avatar_url||'https://i.pravatar.cc/150'}"><div class="vp-user"><div class="vp-name">${esc(p.display_name||'User')}</div><div class="vp-handle">@${esc(p.username||'user')} • ${new Date(v.created_at).toLocaleDateString()}</div></div>${v.user_id===currentUser.id?`<button class="icon-btn" style="width:32px;height:32px" onclick="deleteVideo(${v.id})"><i class="fa-solid fa-trash"></i></button>`:''}</div><video class="vp-video" src="${v.video_url}" controls preload="metadata" playsinline></video><div class="vp-actions"><button class="action-btn ${liked?'liked':''}" onclick="toggleLike(${v.id}, this)"><i class="fa-solid fa-heart"></i> <span>${v.likes_count||0}</span></button><button class="action-btn" onclick="openComments(${v.id})"><i class="fa-regular fa-comment"></i> ${v.comments_count||0}</button><button class="action-btn" onclick="shareVideo('${v.video_url}')"><i class="fa-solid fa-share"></i> Share</button><button class="action-btn" onclick="location.href='https://memeboxlk.github.io/feed/'" style="margin-left:auto">😂 MemeBox</button></div><div class="vp-caption"><b>@${esc(p.username||'user')}</b> ${esc(v.caption||'')}</div></article>`;
+    return `<article class="video-post glass"><div class="vp-header"><img src="${p.avatar_url||'https://i.pravatar.cc/150'}" onclick="openPublicProfile('${p.user_id||''}')" style="cursor:pointer"><div class="vp-user" onclick="openPublicProfile('${p.user_id||''}')" style="cursor:pointer"><div class="vp-name">${esc(p.display_name||'User')}</div><div class="vp-handle">@${esc(p.username||'user')} • ${new Date(v.created_at).toLocaleDateString()}</div></div>${v.user_id===currentUser.id?`<button class="icon-btn" style="width:32px;height:32px" onclick="deleteVideo(${v.id})"><i class="fa-solid fa-trash"></i></button>`:''}</div><video class="vp-video" src="${v.video_url}" controls preload="metadata" playsinline></video><div class="vp-actions"><button class="action-btn ${liked?'liked':''}" onclick="toggleLike(${v.id}, this)"><i class="fa-solid fa-heart"></i> <span>${v.likes_count||0}</span></button><button class="action-btn" onclick="openComments(${v.id})"><i class="fa-regular fa-comment"></i> ${v.comments_count||0}</button><button class="action-btn" onclick="openShare('${v.video_url}')"><i class="fa-solid fa-share"></i> Share</button></div><div class="vp-caption"><b onclick="openPublicProfile('${p.user_id||''}')" style="cursor:pointer">@${esc(p.username||'user')}</b> ${esc(v.caption||'')}</div></article>`;
   }).join("");
 }
 function renderExplore(list){ $('exploreGrid').innerHTML = list.map(v=>`<div class="explore-item" onclick="playExplore(${v.id})"><video src="${v.video_url}" preload="metadata" muted></video><span class="views">❤️ ${v.likes_count||0}</span></div>`).join("") || "<p style='color:var(--muted);text-align:center;grid-column:1/-1;padding:40px'>No videos yet</p>"; }
-function playExplore(id){ navigate('home'); }
+function playExplore(id){ navigate('home'); setTimeout(()=>{ window.scrollTo(0,0); },100); }
 function doSearch(q){ q=q.toLowerCase().trim(); if(!q) return renderExplore(allVideos); renderExplore(allVideos.filter(v=>(v.caption||"").toLowerCase().includes(q) || (v.profiles?.username||"").toLowerCase().includes(q))); }
 async function toggleLike(videoId, btn){
   if(myLikes.has(videoId)){ await sb.from("snap_likes").delete().eq("video_id", videoId).eq("user_id", currentUser.id); myLikes.delete(videoId); }
@@ -166,7 +179,10 @@ async function toggleLike(videoId, btn){
   loadFeed();
 }
 async function deleteVideo(id){ if(!confirm("Delete this video?")) return; await sb.from("snap_videos").delete().eq("id", id).eq("user_id", currentUser.id); toast("Deleted"); loadFeed(); }
-function shareVideo(url){ navigator.clipboard.writeText(url); toast("Link copied!"); }
+function openShare(url){ currentShareUrl=url; $('shareText').textContent=url; $('shareModal').classList.add('active'); }
+function copyShareLink(){ navigator.clipboard.writeText(currentShareUrl); toast("Link copied!"); }
+function shareWhatsApp(){ window.open("https://wa.me/?text="+encodeURIComponent("Watch this on SNAP FLICK 🔥 "+currentShareUrl), "_blank"); }
+
 function openCreate(){ $('createModal').classList.add('active'); }
 function closeCreate(){ $('createModal').classList.remove('active'); }
 $('videoInput').addEventListener('change', e=>{
@@ -187,7 +203,7 @@ async function postVideo(){
     const caption=$('captionInput').value.trim();
     const { error } = await sb.from("snap_videos").insert([{ user_id: currentUser.id, video_url: cf.videoUrl, caption, storage_path: cf.storagePath }]);
     if(error) throw error;
-    toast("Posted! 🔥 Video is live from Cloudinary");
+    toast("Posted! 🔥 Video is live");
     $('captionInput').value=''; selectedFile=null; $('previewVideo').style.display='none'; $('dropText').style.display='block'; $('prog').style.display='none';
     closeCreate(); loadFeed(); navigate('home');
   }catch(err){ toast(err.message); }
@@ -197,7 +213,7 @@ async function openComments(videoId){ currentCommentVideo=videoId; $('commentMod
 function closeComments(){ $('commentModal').classList.remove('active'); }
 async function loadComments(){
   const { data } = await sb.from("snap_comments").select("*, profiles(*)").eq("video_id", currentCommentVideo).order("created_at",{ascending:false});
-  $('commentList').innerHTML = (data||[]).map(c=>`<div class="comment-row"><img src="${c.profiles?.avatar_url||''}"><div><b>${esc(c.profiles?.username||'user')}</b><p>${esc(c.text)}</p></div></div>`).join("") || "<p style='color:var(--muted);font-size:13px'>No comments yet. Be first!</p>";
+  $('commentList').innerHTML = (data||[]).map(c=>`<div class="comment-row"><img src="${c.profiles?.avatar_url||''}" onclick="openPublicProfile('${c.profiles?.user_id||''}')" style="cursor:pointer"><div><b onclick="openPublicProfile('${c.profiles?.user_id||''}')" style="cursor:pointer">${esc(c.profiles?.username||'user')}</b><p>${esc(c.text)}</p></div></div>`).join("") || "<p style='color:var(--muted);font-size:13px'>No comments yet. Be first!</p>";
 }
 async function addComment(){
   const text=$('commentInput').value.trim(); if(!text) return;
@@ -211,16 +227,42 @@ async function loadMyProfile(){
   $('profAvatar').src=currentProfile.avatar_url; $('profName').textContent=currentProfile.display_name; $('profHandle').textContent="@"+currentProfile.username; $('profBio').textContent=currentProfile.bio||"";
   const { data: mine } = await sb.from("snap_videos").select("*").eq("user_id", currentUser.id).order("created_at",{ascending:false});
   $('statVideos').textContent=(mine||[]).length;
+  let totalLikes=0; (mine||[]).forEach(v=> totalLikes += (v.likes_count||0));
+  $('statLikes').textContent=totalLikes;
   $('myGrid').innerHTML=(mine||[]).map(v=>`<div class="explore-item" onclick="playExplore(${v.id})"><video src="${v.video_url}" preload="metadata" muted></video><span class="views">❤️ ${v.likes_count||0}</span></div>`).join("");
 }
 function openEdit(){ $('editName').value=currentProfile.display_name||""; $('editHandle').value=currentProfile.username||""; $('editBio').value=currentProfile.bio||""; $('editAvatar').value=currentProfile.avatar_url||""; $('editModal').classList.add('active'); }
 async function saveProfile(){
   const name=$('editName').value.trim(), handle=$('editHandle').value.trim().toLowerCase().replace(/[^a-z0-9._]/g,''), bio=$('editBio').value.trim(), av=$('editAvatar').value.trim();
   if(!name||!handle){ toast("Name + username required"); return; }
+  const { data: exists } = await sb.from("profiles").select("user_id").eq("username", handle).neq("user_id", currentUser.id).maybeSingle();
+  if(exists){ toast("Username already taken"); return; }
   const { error } = await sb.from("profiles").update({ display_name:name, username:handle, bio, avatar_url: av||currentProfile.avatar_url }).eq("user_id", currentUser.id);
   if(error){ toast(error.message); return; }
   toast("Profile saved"); $('editModal').classList.remove('active'); init();
 }
+async function openPublicProfile(userId){
+  if(!userId) return;
+  if(userId===currentUser.id){ navigate('profile'); return; }
+  const { data: p } = await sb.from("profiles").select("*").eq("user_id", userId).maybeSingle();
+  if(!p){ toast("User not found"); return; }
+  const { data: vids } = await sb.from("snap_videos").select("*").eq("user_id", userId).order("created_at",{ascending:false});
+  $('ppAvatar').src=p.avatar_url||''; $('ppName').textContent=p.display_name||''; $('ppHandle').textContent="@"+p.username; $('ppBio').textContent=p.bio||"";
+  $('ppStats').textContent=`${(vids||[]).length} videos • ${ (vids||[]).reduce((s,v)=>s+(v.likes_count||0),0) } likes`;
+  $('ppGrid').innerHTML=(vids||[]).map(v=>`<div class="explore-item" onclick="document.getElementById('publicProfileModal').classList.remove('active'); playExplore(${v.id})"><video src="${v.video_url}" preload="metadata" muted></video><span class="views">❤️ ${v.likes_count||0}</span></div>`).join("") || "<p style='color:var(--muted);font-size:13px'>No videos yet</p>";
+  $('publicProfileModal').classList.add('active');
+  // Deep link: snapflicklk.github.io/#/@username
+  history.replaceState(null,"","#/@"+p.username);
+}
+function handleDeepLink(){
+  const m = location.hash.match(/^#\/@([a-z0-9._]{3,24})$/i);
+  if(m && currentUser){
+    const u = allProfiles.find(x=>(x.username||'').toLowerCase()===m[1].toLowerCase());
+    if(u) openPublicProfile(u.user_id);
+  }
+}
+window.addEventListener('hashchange', handleDeepLink);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ document.querySelectorAll('.modal.active').forEach(m=>m.classList.remove('active')); } });
 </script>
 </body>
 </html>
